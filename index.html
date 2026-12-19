@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Management Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --info-soft: #eff6ff;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 700; font-size: 15px;
+    }
+    .brand h1 { font-size: 15px; color: #fff; font-weight: 700; line-height: 1.2; }
+    .brand span { font-size: 11px; color: #94a3b8; }
+
+    .nav { padding: 12px 10px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .nav-label {
+      font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: #64748b; padding: 12px 12px 4px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 12px; border: none; border-radius: 8px;
+      background: transparent; color: #cbd5e1; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: var(--sidebar-active); color: #fff; }
+    .nav-btn .count {
+      margin-left: auto; font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); color: #e2e8f0;
+    }
+    .nav-btn.active .count { background: rgba(255,255,255,0.25); color: #fff; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .conn-pill {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 9px 12px; border-radius: 8px; border: none;
+      background: rgba(255,255,255,0.06); color: #e2e8f0; cursor: pointer; text-align: left;
+    }
+    .conn-pill:hover { background: rgba(255,255,255,0.12); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+    .dot.live { background: #22c55e; }
+    .dot.err { background: #ef4444; }
+
+    /* Main */
+    .main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none; border: 1px solid var(--border); background: var(--surface);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 16px;
+    }
+    .page-title { font-size: 18px; font-weight: 700; }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .content { padding: 22px 24px 40px; max-width: 1440px; width: 100%; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-soft { background: var(--info-soft); color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-soft:hover { background: #dbeafe; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    /* Banner */
+    .banner {
+      background: var(--warning-soft); border: 1px solid #fde68a; color: #92400e;
+      padding: 10px 14px; border-radius: var(--radius); margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px;
+    }
+
+    /* Stats & Grid */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .stat-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .card-header h3 { font-size: 14.5px; font-weight: 600; }
+    .card-body { padding: 16px 18px; }
+
+    /* Toolbar & Table */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .search-input, .select-input {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); font-size: 13px; color: var(--text); outline: none;
+    }
+    .search-input { min-width: 240px; flex: 1; max-width: 380px; }
+    .search-input:focus, .select-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--surface-2); color: #475569; font-weight: 600; font-size: 12px; }
+    tbody tr:hover { background: #f8fafc; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .actions-cell { display: flex; gap: 6px; }
+
+    /* Badges & Bars */
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-blue { background: var(--info-soft); color: #1d4ed8; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    /* Hierarchy Tree */
+    .tree-dept { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: var(--surface-2); }
+    .tree-dept-title { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .tree-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tree-chip { background: #fff; border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 12px; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 12px; width: 100%; max-width: 820px;
+      max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal.sm { max-width: 520px; }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2);
+    }
+
+    .form-section-title {
+      grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding-top: 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-top: 4px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: #334155; }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; font-family: inherit; color: var(--text); background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    .checkbox-row {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
+      background: var(--info-soft); padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #bfdbfe; font-size: 13px; color: #1e3a8a;
+    }
+
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px 14px; }
+    .kv-item span { display: block; font-size: 11px; color: var(--muted); }
+    .kv-item strong { font-size: 13px; font-weight: 600; }
+    .profile-section { margin-bottom: 20px; }
+    .profile-section h4 {
+      font-size: 13px; font-weight: 700; color: #334155;
+      margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
+    }
+
+    /* Timeline */
+    .timeline-item {
+      border-left: 3px solid var(--primary); padding: 8px 14px; margin-bottom: 10px;
+      background: var(--surface-2); border-radius: 0 8px 8px 0;
+    }
+    .timeline-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+    .timeline-meta { font-size: 12px; color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 11px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow-lg);
+      z-index: 80; display: none;
+    }
+    .toast.show { display: block; }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .content { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">EM</div>
+      <div>
+        <h1>Employee Portal</h1>
+        <span>Org & People Database</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Overview</div>
+      <button class="nav-btn active" data-view="dashboard"><span>📊</span> Dashboard</button>
+
+      <div class="nav-label">Employee Management</div>
+      <button class="nav-btn" data-view="employees"><span>👥</span> Employees <span class="count" id="count-employees">0</span></button>
+      <button class="nav-btn" data-view="history"><span>📜</span> Employment History <span class="count" id="count-history">0</span></button>
+
+      <div class="nav-label">Organization Tables</div>
+      <button class="nav-btn" data-view="departments"><span>🏢</span> Departments <span class="count" id="count-departments">0</span></button>
+      <button class="nav-btn" data-view="groups"><span>🧩</span> Groups <span class="count" id="count-groups">0</span></button>
+      <button class="nav-btn" data-view="teams"><span>👨‍👩‍👧</span> Teams <span class="count" id="count-teams">0</span></button>
+      <button class="nav-btn" data-view="roles"><span>💼</span> Roles <span class="count" id="count-roles">0</span></button>
+      <button class="nav-btn" data-view="grades"><span>📈</span> Grades <span class="count" id="count-grades">0</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="conn-pill" id="openSettingsBtn">
+        <span class="dot" id="connDot"></span>
+        <div>
+          <div id="connLabel" style="font-weight:600;">Demo Preview</div>
+          <div style="font-size:11px;color:#94a3b8;">Connect Apps Script URL</div>
+        </div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="page-sub" id="pageSub">Employee & organization structure overview</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="refreshBtn">↻ Sync</button>
+        <button class="btn" id="exportBtn">⬇ Export CSV</button>
+        <button class="btn btn-primary hidden" id="addRecordBtn">+ Add Record</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="banner hidden" id="demoBanner">
+        <span><strong>Preview Mode:</strong> Preloaded with your exact Departments, Groups & Teams (dated 2026-12-19). Connect your Apps Script Web App URL in Settings to sync live with Google Sheets.</span>
+        <button class="btn btn-sm" id="bannerSettingsBtn">Connect Sheet</button>
+      </div>
+
+      <section id="view-dashboard"></section>
+
+      <section id="view-module" class="hidden">
+        <div class="card">
+          <div class="card-body" style="padding-bottom:8px;">
+            <div class="toolbar">
+              <input type="text" class="search-input" id="searchInput" placeholder="Search records..." />
+              <select class="select-input hidden" id="filter1"></select>
+              <select class="select-input hidden" id="filter2"></select>
+              <span style="font-size:12px;color:var(--muted);margin-left:auto;" id="rowCountLabel"></span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Record Modal -->
+  <div class="backdrop" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="formModalTitle">Add Record</h3>
+        <button class="btn btn-sm" onclick="closeModal('formModal')">✕</button>
+      </div>
+      <form id="recordForm">
+        <div class="modal-body">
+          <div class="form-grid" id="formFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('formModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveRecordBtn">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Org Change / Promotion Modal -->
+  <div class="backdrop" id="promoteModal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3 id="promoteTitle">Record Promotion / Transfer</h3>
+        <button class="btn btn-sm" onclick="closeModal('promoteModal')">✕</button>
+      </div>
+      <form id="promoteForm">
+        <div class="modal-body">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+            Updates the employee's current record <strong>and</strong> appends a dated snapshot to <code>Employment_History</code>.
+          </p>
+          <div class="form-grid" id="promoteFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('promoteModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="savePromoteBtn">Apply & Log History</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Employee 360 Profile & History Modal -->
+  <div class="backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="profileTitle">Employee Profile</h3>
+        <button class="btn btn-sm" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <div class="modal-body" id="profileBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('profileModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="backdrop" id="settingsModal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3>Google Sheet Connection</h3>
+        <button class="btn btn-sm" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+          Deploy the updated <code>Code.gs</code> as a Web App, then paste the URL below.
+        </p>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Apps Script Web App URL</label>
+          <input type="url" id="settingUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>API Key (optional, only if set in Code.gs)</label>
+          <input type="password" id="settingKey" placeholder="Leave blank if CONFIG.API_KEY is empty" />
+        </div>
+        <div class="field">
+          <label>Your Name / Operator (saved in Updated By)</label>
+          <input type="text" id="settingActor" placeholder="e.g., HR Admin" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="clearSettingsBtn">Use Preview Mode</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Save & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Optional: Hardcode your deployed Apps Script Web App URL here before uploading to GitHub Pages
+    const DEFAULT_APPS_SCRIPT_URL = '';
+
+    // Today's seed date matching the rows added to Google Sheets
+    const SEED_DATE = '2026-12-19';
+
+    // Exact 7 Employee Management & Org tables matching your Google Sheet tabs and Row 1 headers
+    const TABLES = {
+      employees: {
+        title: 'Employees',
+        sheet: 'Employees',
+        pk: 'Employee ID',
+        sub: 'Master employee profiles (includes National ID, Pension Number & Salary)',
+        summaryCols: ['Employee ID', 'SAP ID', 'Full Name', 'Department ID', 'Group ID', 'Team ID', 'Role ID', 'Grade ID', 'Employment Status', 'Phone Number'],
+        fields: [
+          { section: 'Identity' },
+          { key: 'Employee ID', label: 'Employee ID', placeholder: 'Auto (e.g., EMP-0001)' },
+          { key: 'SAP ID', label: 'SAP ID' },
+          { key: 'First Name', label: 'First Name', required: true },
+          { key: 'Father Name', label: 'Father Name', required: true },
+          { key: 'Grandfather Name', label: 'Grandfather Name' },
+          { key: 'Mother Name', label: 'Mother Name' },
+          { key: 'Gender', label: 'Gender', type: 'select', options: ['Male', 'Female'] },
+          { section: 'Contact & Sensitive HR Fields' },
+          { key: 'Phone Number', label: 'Phone Number', type: 'tel' },
+          { key: 'Email Address', label: 'Email Address', type: 'email' },
+          { key: 'National ID', label: 'National ID' },
+          { key: 'Pension Number', label: 'Pension Number' },
+          { key: 'Salary', label: 'Salary', type: 'number' },
+          { section: 'Organization & Position' },
+          { key: 'Department ID', label: 'Department', ref: 'departments' },
+          { key: 'Group ID', label: 'Group', ref: 'groups', filterBy: 'Department ID' },
+          { key: 'Team ID', label: 'Team', ref: 'teams', filterBy: 'Group ID' },
+          { key: 'Role ID', label: 'Role', ref: 'roles', filterBy: 'Department ID' },
+          { key: 'Grade ID', label: 'Grade', ref: 'grades' },
+          { key: 'Supervisor ID', label: 'Supervisor', ref: 'employees' },
+          { section: 'Employment Status & Facility' },
+          { key: 'Hired Date', label: 'Hired Date', type: 'date' },
+          { key: 'Employment Status', label: 'Employment Status', type: 'select', options: ['Active', 'Probation', 'On Leave', 'Suspended', 'Resigned', 'Terminated'] },
+          { key: 'Termination Date', label: 'Termination Date', type: 'date' },
+          { key: 'Locker Number', label: 'Locker Number' },
+          { key: 'Photo URL', label: 'Photo URL', type: 'url', full: true },
+        ],
+      },
+      history: {
+        title: 'Employment History',
+        sheet: 'Employment_History',
+        pk: 'History ID',
+        sub: 'Immutable log of hires, promotions, transfers, grade & salary changes',
+        summaryCols: ['History ID', 'Employee ID', 'Change Type', 'Effective Date', 'Department ID', 'Group ID', 'Team ID', 'Role ID', 'Grade ID', 'Salary', 'Approved By'],
+        fields: [
+          { key: 'History ID', label: 'History ID', placeholder: 'Auto (e.g., HIS-0001)' },
+          { key: 'Employee ID', label: 'Employee', ref: 'employees', required: true },
+          { key: 'Change Type', label: 'Change Type', type: 'select', required: true, options: ['Initial Hire', 'Promotion', 'Transfer', 'Salary Adjustment', 'Grade Change', 'Role Change', 'Demotion', 'Rehire', 'Termination'] },
+          { key: 'Effective Date', label: 'Effective Date', type: 'date', required: true },
+          { key: 'End Date', label: 'End Date', type: 'date' },
+          { key: 'Department ID', label: 'Department', ref: 'departments' },
+          { key: 'Group ID', label: 'Group', ref: 'groups', filterBy: 'Department ID' },
+          { key: 'Team ID', label: 'Team', ref: 'teams', filterBy: 'Group ID' },
+          { key: 'Role ID', label: 'Role', ref: 'roles', filterBy: 'Department ID' },
+          { key: 'Grade ID', label: 'Grade', ref: 'grades' },
+          { key: 'Salary', label: 'Salary', type: 'number' },
+          { key: 'Supervisor ID', label: 'Supervisor', ref: 'employees' },
+          { key: 'Approved By', label: 'Approved By' },
+          { key: 'Reason', label: 'Reason', type: 'textarea', full: true },
+          { key: 'Document URL', label: 'Document URL', type: 'url', full: true },
+        ],
+      },
+      departments: {
+        title: 'Departments',
+        sheet: 'Departments',
+        pk: 'Department ID',
+        sub: 'Top-level department registry',
+        fields: [
+          { key: 'Department ID', label: 'Department ID', placeholder: 'Auto (e.g., DPT-003)' },
+          { key: 'Department Name', label: 'Department Name', required: true },
+          { key: 'Head Employee ID', label: 'Department Head', ref: 'employees' },
+          { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+          { key: 'Created At', label: 'Created At', type: 'date' },
+          { key: 'Description', label: 'Description', type: 'textarea', full: true },
+        ],
+      },
+      groups: {
+        title: 'Groups',
+        sheet: 'Groups',
+        pk: 'Group ID',
+        sub: 'Sub-department groups linked to Departments',
+        fields: [
+          { key: 'Group ID', label: 'Group ID', placeholder: 'Auto (e.g., GP-009)' },
+          { key: 'Group Name', label: 'Group Name', required: true },
+          { key: 'Department ID', label: 'Department', ref: 'departments', required: true },
+          { key: 'Lead Employee ID', label: 'Group Lead', ref: 'employees' },
+          { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+          { key: 'Created At', label: 'Created At', type: 'date' },
+          { key: 'Description', label: 'Description', type: 'textarea', full: true },
+        ],
+      },
+      teams: {
+        title: 'Teams',
+        sheet: 'Teams',
+        pk: 'Team ID',
+        sub: 'Operational teams & shift assignments',
+        fields: [
+          { key: 'Team ID', label: 'Team ID', placeholder: 'Auto (e.g., TM-005)' },
+          { key: 'Team Name', label: 'Team Name', required: true },
+          { key: 'Department ID', label: 'Department', ref: 'departments' },
+          { key: 'Group ID', label: 'Group', ref: 'groups', filterBy: 'Department ID' },
+          { key: 'Supervisor ID', label: 'Supervisor', ref: 'employees' },
+          { key: 'Shift Pattern', label: 'Shift Pattern', type: 'select', options: ['Day Shift', 'Morning / Afternoon', '24/7 Rotating', 'Night Shift', 'Flexible'] },
+          { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+          { key: 'Created At', label: 'Created At', type: 'date' },
+        ],
+      },
+      roles: {
+        title: 'Roles',
+        sheet: 'Roles',
+        pk: 'Role ID',
+        sub: 'Job titles and role definitions',
+        fields: [
+          { key: 'Role ID', label: 'Role ID', placeholder: 'Auto (e.g., ROL-001)' },
+          { key: 'Role Name', label: 'Role Name', required: true },
+          { key: 'Department ID', label: 'Department', ref: 'departments' },
+          { key: 'Category', label: 'Category', type: 'select', options: ['Agent / Officer', 'Team Lead / Supervisor', 'Specialist / Analyst', 'Manager / Head', 'Support'] },
+          { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+          { key: 'Created At', label: 'Created At', type: 'date' },
+          { key: 'Description', label: 'Description', type: 'textarea', full: true },
+        ],
+      },
+      grades: {
+        title: 'Grades',
+        sheet: 'Grades',
+        pk: 'Grade ID',
+        sub: 'Pay & job grade bands',
+        fields: [
+          { key: 'Grade ID', label: 'Grade ID', placeholder: 'Auto (e.g., GRD-001)' },
+          { key: 'Grade Name', label: 'Grade Name', required: true },
+          { key: 'Level Order', label: 'Level Order', type: 'number' },
+          { key: 'Min Salary', label: 'Min Salary', type: 'number' },
+          { key: 'Max Salary', label: 'Max Salary', type: 'number' },
+          { key: 'Currency', label: 'Currency', type: 'select', options: ['ETB', 'USD'] },
+          { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+          { key: 'Created At', label: 'Created At', type: 'date' },
+          { key: 'Description', label: 'Description', type: 'textarea', full: true },
+        ],
+      },
+    };
+
+    // Mirrors the exact rows you inserted in your Google Sheet today (2026-12-19)
+    const PREVIEW_DATA = {
+      employees: [],
+      history: [],
+      departments: [
+        { 'Department ID': 'DPT-001', 'Department Name': '905 CALL CENTER', 'Head Employee ID': '', 'Description': '905 call center office', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Department ID': 'DPT-002', 'Department Name': 'Digital Media & Key Customer', 'Head Employee ID': '', 'Description': 'Digital Media and Key customer office', 'Status': 'Active', 'Created At': SEED_DATE },
+      ],
+      groups: [
+        { 'Group ID': 'GP001', 'Group Name': '905 Group A', 'Department ID': 'DPT-001', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP002', 'Group Name': '905 Group B', 'Department ID': 'DPT-001', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP003', 'Group Name': '905 Group C', 'Department ID': 'DPT-001', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP004', 'Group Name': '905 Group D', 'Department ID': 'DPT-001', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP005', 'Group Name': 'DM Group A', 'Department ID': 'DPT-002', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP006', 'Group Name': 'DM Group B', 'Department ID': 'DPT-002', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP007', 'Group Name': 'DM Group C', 'Department ID': 'DPT-002', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Group ID': 'GP008', 'Group Name': 'DM Group D', 'Department ID': 'DPT-002', 'Lead Employee ID': '', 'Description': '', 'Status': 'Active', 'Created At': SEED_DATE },
+      ],
+      teams: [
+        { 'Team ID': 'TM-001', 'Team Name': 'Team 1', 'Group ID': '', 'Department ID': '', 'Supervisor ID': '', 'Shift Pattern': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Team ID': 'TM-002', 'Team Name': 'Team 2', 'Group ID': '', 'Department ID': '', 'Supervisor ID': '', 'Shift Pattern': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Team ID': 'TM-003', 'Team Name': 'Team 3', 'Group ID': '', 'Department ID': '', 'Supervisor ID': '', 'Shift Pattern': '', 'Status': 'Active', 'Created At': SEED_DATE },
+        { 'Team ID': 'TM-004', 'Team Name': 'Team 4', 'Group ID': '', 'Department ID': '', 'Supervisor ID': '', 'Shift Pattern': '', 'Status': 'Active', 'Created At': SEED_DATE },
+      ],
+      roles: [],
+      grades: [],
+    };
+
+    const state = {
+      view: 'dashboard',
+      apiUrl: localStorage.getItem('dep_api_url') || DEFAULT_APPS_SCRIPT_URL,
+      apiKey: localStorage.getItem('dep_api_key') || '',
+      actor: localStorage.getItem('dep_actor') || 'HR Admin',
+      isLive: false,
+      data: structuredClone(PREVIEW_DATA),
+      editingId: null,
+      promoteEmpId: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function showToast(msg, type = '') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + type;
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    // Reference label resolver (shows friendly names while storing IDs)
+    function refLabel(tableKey, id) {
+      if (!id) return '—';
+      const rows = state.data[tableKey] || [];
+      const pk = TABLES[tableKey].pk;
+      const found = rows.find((r) => String(r[pk]) === String(id));
+      if (!found) return id;
+      if (tableKey === 'employees') return found['Full Name'] || [found['First Name'], found['Father Name']].filter(Boolean).join(' ') || id;
+      if (tableKey === 'departments') return found['Department Name'] || id;
+      if (tableKey === 'groups') return found['Group Name'] || id;
+      if (tableKey === 'teams') return found['Team Name'] || id;
+      if (tableKey === 'roles') return found['Role Name'] || id;
+      if (tableKey === 'grades') return found['Grade Name'] || id;
+      return id;
+    }
+
+    function statusBadge(val) {
+      const s = String(val || '').trim();
+      const l = s.toLowerCase();
+      if (!s) return '<span class="badge badge-gray">—</span>';
+      if (['active', 'initial hire', 'promotion', 'rehire'].includes(l)) return `<span class="badge badge-green">${esc(s)}</span>`;
+      if (['inactive', 'terminated', 'termination', 'resigned', 'suspended', 'demotion'].includes(l)) return `<span class="badge badge-red">${esc(s)}</span>`;
+      if (['probation', 'on leave', 'transfer', 'salary adjustment'].includes(l)) return `<span class="badge badge-amber">${esc(s)}</span>`;
+      return `<span class="badge badge-blue">${esc(s)}</span>`;
+    }
+
+    function updateConnUI(status) {
+      const dot = $('connDot');
+      const label = $('connLabel');
+      const banner = $('demoBanner');
+      if (status === 'live') {
+        state.isLive = true; dot.className = 'dot live'; label.textContent = 'Connected to Sheet';
+        banner.classList.add('hidden');
+      } else if (status === 'error') {
+        state.isLive = false; dot.className = 'dot err'; label.textContent = 'Connection Error';
+        banner.classList.remove('hidden');
+      } else {
+        state.isLive = false; dot.className = 'dot'; label.textContent = 'Preview Mode';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, apiKey: state.apiKey, actor: state.actor }),
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Request failed');
+      return json;
+    }
+
+    async function syncAllData(silent = false) {
+      if (!state.apiUrl) { updateConnUI('demo'); render(); return; }
+      try {
+        if (!silent) showToast('Syncing with Google Sheet...');
+        const json = await apiPost({ action: 'all' });
+        Object.keys(TABLES).forEach((k) => {
+          state.data[k] = Array.isArray(json.data?.[k]) ? json.data[k] : [];
+        });
+        updateConnUI('live');
+        render();
+        if (!silent) showToast('Synced with Google Sheet', 'success');
+      } catch (err) {
+        updateConnUI('error');
+        showToast('Sync failed: ' + err.message, 'error');
+      }
+    }
+
+    function updateCounts() {
+      Object.keys(TABLES).forEach((k) => {
+        const el = $('count-' + k);
+        if (el) el.textContent = (state.data[k] || []).length;
+      });
+    }
+
+    function render() {
+      updateCounts();
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+
+      if (state.view === 'dashboard') {
+        $('pageTitle').textContent = 'Dashboard';
+        $('pageSub').textContent = 'Employee & organization structure overview';
+        $('addRecordBtn').classList.add('hidden');
+        $('view-dashboard').classList.remove('hidden');
+        $('view-module').classList.add('hidden');
+        renderDashboard();
+      } else {
+        const t = TABLES[state.view];
+        $('pageTitle').textContent = t.title;
+        $('pageSub').textContent = t.sub + ' • Sheet tab: ' + t.sheet;
+        $('addRecordBtn').classList.remove('hidden');
+        $('addRecordBtn').textContent = '+ Add ' + (state.view === 'employees' ? 'Employee' : 'Record');
+        $('view-dashboard').classList.add('hidden');
+        $('view-module').classList.remove('hidden');
+        setupFilters(state.view);
+        renderTable(state.view);
+      }
+    }
+
+    function renderDashboard() {
+      const emps = state.data.employees || [];
+      const activeEmps = emps.filter((e) => String(e['Employment Status']).toLowerCase() === 'active').length;
+      const depts = state.data.departments || [];
+      const groups = state.data.groups || [];
+      const teams = state.data.teams || [];
+      const roles = state.data.roles || [];
+      const grades = state.data.grades || [];
+      const history = state.data.history || [];
+
+      const treeHtml = depts.length ? depts.map((d) => {
+        const dId = d['Department ID'];
+        const dGroups = groups.filter((g) => String(g['Department ID']) === String(dId));
+        const empCount = emps.filter((e) => String(e['Department ID']) === String(dId)).length;
+        return `
+          <div class="tree-dept">
+            <div class="tree-dept-title">
+              <span>${esc(d['Department Name'])} <span style="color:var(--muted);font-weight:400;">(${esc(dId)})</span></span>
+              <span class="badge badge-blue">${empCount} staff</span>
+            </div>
+            <div class="tree-groups">
+              ${dGroups.length ? dGroups.map((g) => `<span class="tree-chip">${esc(g['Group Name'])}</span>`).join('') : '<span style="font-size:12px;color:var(--muted);">No groups linked</span>'}
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty-state">No departments yet.</div>';
+
+      const unassignedTeams = teams.filter((t) => !t['Group ID'] && !t['Department ID']).length;
+
+      const recentHist = history.slice(-6).reverse().map((h) => `
+        <div class="timeline-item">
+          <div class="timeline-head">
+            <span>${esc(refLabel('employees', h['Employee ID']))} — ${esc(h['Change Type'])}</span>
+            <span style="color:var(--muted);font-weight:500;">${esc(h['Effective Date'])}</span>
+          </div>
+          <div class="timeline-meta">
+            ${esc(refLabel('departments', h['Department ID']))} • ${esc(refLabel('roles', h['Role ID']))} • ${esc(refLabel('grades', h['Grade ID']))}
+          </div>
+        </div>`).join('') || '<div class="empty-state">No employment history entries yet.</div>';
+
+      $('view-dashboard').innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Employees</div>
+            <div class="stat-value">${emps.length}</div>
+            <div class="stat-note">${activeEmps} active</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Departments</div>
+            <div class="stat-value">${depts.length}</div>
+            <div class="stat-note">${groups.length} groups linked</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Teams</div>
+            <div class="stat-value">${teams.length}</div>
+            <div class="stat-note">${unassignedTeams ? unassignedTeams + ' awaiting group link' : 'All linked'}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Roles & Grades</div>
+            <div class="stat-value">${roles.length} / ${grades.length}</div>
+            <div class="stat-note">Defined positions & bands</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">History Records</div>
+            <div class="stat-value">${history.length}</div>
+            <div class="stat-note">Tracked org/pay changes</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Organization Structure</h3>
+              <button class="btn btn-sm" onclick="switchView('departments')">Manage</button>
+            </div>
+            <div class="card-body">${treeHtml}</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Employment History</h3>
+              <button class="btn btn-sm" onclick="switchView('history')">View All</button>
+            </div>
+            <div class="card-body">${recentHist}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setupFilters(view) {
+      const f1 = $('filter1'), f2 = $('filter2');
+      f1.classList.add('hidden'); f2.classList.add('hidden');
+      f1.innerHTML = ''; f2.innerHTML = '';
+
+      if (view === 'employees') {
+        f1.innerHTML = `<option value="">All Status</option><option>Active</option><option>Probation</option><option>On Leave</option><option>Suspended</option><option>Resigned</option><option>Terminated</option>`;
+        f2.innerHTML = `<option value="">All Departments</option>` + (state.data.departments || []).map((d) => `<option value="${esc(d['Department ID'])}">${esc(d['Department Name'])}</option>`).join('');
+        f1.classList.remove('hidden'); f2.classList.remove('hidden');
+      } else if (view === 'groups' || view === 'roles' || view === 'teams') {
+        f1.innerHTML = `<option value="">All Departments</option>` + (state.data.departments || []).map((d) => `<option value="${esc(d['Department ID'])}">${esc(d['Department Name'])}</option>`).join('');
+        f1.classList.remove('hidden');
+      } else if (view === 'history') {
+        f1.innerHTML = `<option value="">All Change Types</option><option>Initial Hire</option><option>Promotion</option><option>Transfer</option><option>Salary Adjustment</option><option>Grade Change</option><option>Role Change</option><option>Termination</option>`;
+        f1.classList.remove('hidden');
+      }
+    }
+
+    function getFilteredRows(view) {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const f1 = $('filter1').value;
+      const f2 = $('filter2').value;
+      return (state.data[view] || []).filter((row) => {
+        if (view === 'employees') {
+          if (f1 && String(row['Employment Status']) !== f1) return false;
+          if (f2 && String(row['Department ID']) !== f2) return false;
+        } else if (['groups', 'roles', 'teams'].includes(view)) {
+          if (f1 && String(row['Department ID']) !== f1) return false;
+        } else if (view === 'history') {
+          if (f1 && String(row['Change Type']) !== f1) return false;
+        }
+        if (!q) return true;
+        return Object.values(row).some((v) => String(v).toLowerCase().includes(q));
+      });
+    }
+
+    function formatCellForTable(col, val) {
+      if (['Status', 'Employment Status', 'Change Type'].includes(col)) return statusBadge(val);
+      if (col === 'Department ID') return esc(val ? refLabel('departments', val) : '—');
+      if (col === 'Group ID') return esc(val ? refLabel('groups', val) : '—');
+      if (col === 'Team ID') return esc(val ? refLabel('teams', val) : '—');
+      if (col === 'Role ID') return esc(val ? refLabel('roles', val) : '—');
+      if (col === 'Grade ID') return esc(val ? refLabel('grades', val) : '—');
+      if (['Employee ID', 'Supervisor ID', 'Head Employee ID', 'Lead Employee ID'].includes(col)) {
+        if (col === 'Employee ID') return `<strong>${esc(val)}</strong>`;
+        return esc(val ? refLabel('employees', val) : '—');
+      }
+      return esc(val || '—');
+    }
+
+    function renderTable(view) {
+      const t = TABLES[view];
+      const cols = t.summaryCols || t.fields.filter((f) => f.key).map((f) => f.key);
+      const rows = getFilteredRows(view);
+      $('rowCountLabel').textContent = `${rows.length} record${rows.length === 1 ? '' : 's'}`;
+
+      const niceHead = (c) => c.replace(' ID', '');
+      $('tableHead').innerHTML = `<tr>${cols.map((c) => `<th>${esc(c === t.pk || c === 'SAP ID' ? c : niceHead(c))}</th>`).join('')}<th>Actions</th></tr>`;
+
+      if (!rows.length) {
+        $('tableBody').innerHTML = `<tr><td colspan="${cols.length + 1}" class="empty-state">No records yet. Click <strong>+ Add</strong> above to create one.</td></tr>`;
+        return;
+      }
+
+      $('tableBody').innerHTML = rows.map((row) => {
+        const id = row[t.pk];
+        const cells = cols.map((c) => `<td>${formatCellForTable(c, row[c])}</td>`).join('');
+        const empActions = view === 'employees'
+          ? `<button class="btn btn-sm" onclick="openProfile('${esc(id)}')">Profile</button>
+             <button class="btn btn-sm btn-soft" onclick="openPromoteModal('${esc(id)}')">Change</button>`
+          : '';
+        return `
+          <tr>
+            ${cells}
+            <td>
+              <div class="actions-cell">
+                ${empActions}
+                <button class="btn btn-sm" onclick="openEditModal('${view}', '${esc(id)}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteRecord('${view}', '${esc(id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function switchView(view) {
+      state.view = view;
+      $('searchInput').value = '';
+      $('sidebar').classList.remove('open');
+      render();
+    }
+
+    function buildRefOptions(refTable, currentVal, filterField, filterVal) {
+      const rows = (state.data[refTable] || []).filter((r) => {
+        if (!filterField || !filterVal) return true;
+        return String(r[filterField]) === String(filterVal);
+      });
+      const pk = TABLES[refTable].pk;
+      return `<option value="">— Select —</option>` + rows.map((r) => {
+        const id = r[pk];
+        const label = refLabel(refTable, id);
+        return `<option value="${esc(id)}" ${String(currentVal) === String(id) ? 'selected' : ''}>${esc(id)} — ${esc(label)}</option>`;
+      }).join('');
+    }
+
+    function buildFormFields(containerId, view, existing = {}, includeHistoryCheckbox = false) {
+      const t = TABLES[view];
+      let html = t.fields.map((f) => {
+        if (f.section) return `<div class="form-section-title">${esc(f.section)}</div>`;
+        const val = existing[f.key] ?? (f.key === 'Created At' ? SEED_DATE : '');
+        const req = f.required ? 'required' : '';
+        const full = f.full ? 'full' : '';
+        const readonly = (state.editingId && f.key === t.pk) ? 'readonly style="background:#f1f5f9;"' : '';
+
+        if (f.ref) {
+          const filterVal = f.filterBy ? (existing[f.filterBy] || '') : '';
+          return `
+            <div class="field ${full}">
+              <label>${esc(f.label)}${f.required ? ' *' : ''}</label>
+              <select name="${esc(f.key)}" data-ref="${f.ref}" data-filter-by="${f.filterBy || ''}" ${req}>
+                ${buildRefOptions(f.ref, val, f.filterBy, filterVal)}
+              </select>
+            </div>`;
+        }
+        if (f.type === 'select') {
+          return `
+            <div class="field ${full}">
+              <label>${esc(f.label)}${f.required ? ' *' : ''}</label>
+              <select name="${esc(f.key)}" ${req}>
+                <option value="">— Select —</option>
+                ${f.options.map((o) => `<option value="${esc(o)}" ${String(val) === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+              </select>
+            </div>`;
+        }
+        if (f.type === 'textarea') {
+          return `
+            <div class="field ${full}">
+              <label>${esc(f.label)}</label>
+              <textarea name="${esc(f.key)}" rows="2" ${req}>${esc(val)}</textarea>
+            </div>`;
+        }
+        return `
+          <div class="field ${full}">
+            <label>${esc(f.label)}${f.required ? ' *' : ''}</label>
+            <input type="${f.type || 'text'}" name="${esc(f.key)}" value="${esc(val)}" placeholder="${esc(f.placeholder || '')}" ${req} ${readonly} />
+          </div>`;
+      }).join('');
+
+      if (includeHistoryCheckbox) {
+        html += `
+          <label class="checkbox-row">
+            <input type="checkbox" name="_autoLogHistory" checked />
+            <span>Automatically log this ${state.editingId ? 'org/salary update' : 'Initial Hire'} in <strong>Employment_History</strong></span>
+          </label>`;
+      }
+
+      $(containerId).innerHTML = html;
+
+      // Wire cascading dropdowns (Department -> Group -> Team, Department -> Role)
+      const container = $(containerId);
+      container.querySelectorAll('select[name="Department ID"], select[name="Group ID"]').forEach((parentSel) => {
+        parentSel.addEventListener('change', () => {
+          const parentName = parentSel.name;
+          const parentVal = parentSel.value;
+          container.querySelectorAll(`select[data-filter-by="${parentName}"]`).forEach((childSel) => {
+            childSel.innerHTML = buildRefOptions(childSel.dataset.ref, '', parentName, parentVal);
+            childSel.dispatchEvent(new Event('change'));
+          });
+        });
+      });
+    }
+
+    function openAddModal() {
+      state.editingId = null;
+      $('formModalTitle').textContent = 'Add ' + TABLES[state.view].title;
+      buildFormFields('formFields', state.view, { 'Status': 'Active', 'Employment Status': 'Active', 'Created At': SEED_DATE }, state.view === 'employees');
+      openModal('formModal');
+    }
+
+    function openEditModal(view, id) {
+      const pk = TABLES[view].pk;
+      const row = (state.data[view] || []).find((r) => String(r[pk]) === String(id));
+      if (!row) return;
+      state.editingId = id;
+      $('formModalTitle').textContent = 'Edit ' + TABLES[view].title + ' (' + id + ')';
+      buildFormFields('formFields', view, row, view === 'employees');
+      openModal('formModal');
+    }
+
+    function openPromoteModal(empId) {
+      const emp = (state.data.employees || []).find((e) => String(e['Employee ID']) === String(empId));
+      if (!emp) return;
+      state.promoteEmpId = empId;
+      $('promoteTitle').textContent = 'Change / Promote: ' + (emp['Full Name'] || empId);
+      $('promoteFields').innerHTML = `
+        <div class="field"><label>Change Type *</label>
+          <select name="Change Type" required>
+            <option>Promotion</option><option>Transfer</option><option>Salary Adjustment</option>
+            <option>Grade Change</option><option>Role Change</option><option>Demotion</option><option>Termination</option>
+          </select>
+        </div>
+        <div class="field"><label>Effective Date *</label><input type="date" name="Effective Date" value="${SEED_DATE}" required /></div>
+        <div class="field"><label>Department</label><select name="Department ID" data-ref="departments">${buildRefOptions('departments', emp['Department ID'])}</select></div>
+        <div class="field"><label>Group</label><select name="Group ID" data-ref="groups" data-filter-by="Department ID">${buildRefOptions('groups', emp['Group ID'], 'Department ID', emp['Department ID'])}</select></div>
+        <div class="field"><label>Team</label><select name="Team ID" data-ref="teams" data-filter-by="Group ID">${buildRefOptions('teams', emp['Team ID'], 'Group ID', emp['Group ID'])}</select></div>
+        <div class="field"><label>Role</label><select name="Role ID" data-ref="roles" data-filter-by="Department ID">${buildRefOptions('roles', emp['Role ID'], 'Department ID', emp['Department ID'])}</select></div>
+        <div class="field"><label>Grade</label><select name="Grade ID" data-ref="grades">${buildRefOptions('grades', emp['Grade ID'])}</select></div>
+        <div class="field"><label>New Salary</label><input type="number" name="Salary" value="${esc(emp['Salary'])}" /></div>
+        <div class="field"><label>Supervisor</label><select name="Supervisor ID" data-ref="employees">${buildRefOptions('employees', emp['Supervisor ID'])}</select></div>
+        <div class="field"><label>Approved By</label><input type="text" name="Approved By" value="${esc(state.actor)}" /></div>
+        <div class="field full"><label>Reason / Note</label><textarea name="Reason" rows="2"></textarea></div>
+      `;
+      const container = $('promoteFields');
+      container.querySelectorAll('select[name="Department ID"], select[name="Group ID"]').forEach((parentSel) => {
+        parentSel.addEventListener('change', () => {
+          container.querySelectorAll(`select[data-filter-by="${parentSel.name}"]`).forEach((childSel) => {
+            childSel.innerHTML = buildRefOptions(childSel.dataset.ref, '', parentSel.name, parentSel.value);
+          });
+        });
+      });
+      openModal('promoteModal');
+    }
+
+    $('recordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const view = state.view;
+      const t = TABLES[view];
+      const fd = new FormData(e.target);
+      const record = {};
+      let autoLogHistory = false;
+      fd.forEach((v, k) => {
+        if (k === '_autoLogHistory') { autoLogHistory = true; return; }
+        record[k] = String(v).trim();
+      });
+      if (view === 'employees') {
+        record['Full Name'] = [record['First Name'], record['Father Name'], record['Grandfather Name']].filter(Boolean).join(' ');
+      }
+
+      const btn = $('saveRecordBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+
+      try {
+        if (state.isLive) {
+          if (state.editingId) {
+            await apiPost({ action: 'update', table: view, id: state.editingId, record, autoLogHistory });
+          } else {
+            await apiPost({ action: 'create', table: view, record, autoLogHistory });
+          }
+          await syncAllData(true);
+          showToast(state.editingId ? 'Updated in Google Sheet' : 'Saved to Google Sheet', 'success');
+        } else {
+          if (state.editingId) {
+            const idx = state.data[view].findIndex((r) => String(r[t.pk]) === String(state.editingId));
+            if (idx > -1) state.data[view][idx] = { ...state.data[view][idx], ...record, 'Updated At': SEED_DATE };
+          } else {
+            if (!record[t.pk]) {
+              const num = (state.data[view].length + 1).toString().padStart(view === 'employees' || view === 'history' ? 4 : 3, '0');
+              const prefix = { employees:'EMP', history:'HIS', departments:'DPT', groups:'GP', teams:'TM', roles:'ROL', grades:'GRD' }[view];
+              record[t.pk] = prefix + '-' + num;
+            }
+            record['Created At'] = record['Created At'] || SEED_DATE;
+            state.data[view].push(record);
+            if (view === 'employees' && autoLogHistory) {
+              state.data.history.push({
+                'History ID': 'HIS-' + String(state.data.history.length + 1).padStart(4, '0'),
+                'Employee ID': record['Employee ID'], 'Change Type': 'Initial Hire',
+                'Effective Date': record['Hired Date'] || SEED_DATE,
+                'Department ID': record['Department ID'], 'Group ID': record['Group ID'], 'Team ID': record['Team ID'],
+                'Role ID': record['Role ID'], 'Grade ID': record['Grade ID'], 'Salary': record['Salary'],
+                'Supervisor ID': record['Supervisor ID'], 'Approved By': state.actor, 'Created At': SEED_DATE,
+              });
+            }
+          }
+          render();
+          showToast('Saved in Preview Mode', 'success');
+        }
+        closeModal('formModal');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Record';
+      }
+    });
+
+    $('promoteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updates = {
+        'Department ID': fd.get('Department ID'),
+        'Group ID': fd.get('Group ID'),
+        'Team ID': fd.get('Team ID'),
+        'Role ID': fd.get('Role ID'),
+        'Grade ID': fd.get('Grade ID'),
+        'Salary': fd.get('Salary'),
+        'Supervisor ID': fd.get('Supervisor ID'),
+      };
+      const history = {
+        changeType: fd.get('Change Type'),
+        effectiveDate: fd.get('Effective Date'),
+        approvedBy: fd.get('Approved By'),
+        reason: fd.get('Reason'),
+      };
+      if (history.changeType === 'Termination') {
+        updates['Employment Status'] = 'Terminated';
+        updates['Termination Date'] = history.effectiveDate;
+      }
+
+      const btn = $('savePromoteBtn');
+      btn.disabled = true; btn.textContent = 'Applying...';
+      try {
+        if (state.isLive) {
+          await apiPost({ action: 'promote', id: state.promoteEmpId, updates, history });
+          await syncAllData(true);
+          showToast('Employee updated & history logged', 'success');
+        } else {
+          const emp = state.data.employees.find((r) => String(r['Employee ID']) === String(state.promoteEmpId));
+          if (emp) Object.assign(emp, updates, { 'Updated At': SEED_DATE });
+          state.data.history.push({
+            'History ID': 'HIS-' + String(state.data.history.length + 1).padStart(4, '0'),
+            'Employee ID': state.promoteEmpId, 'Change Type': history.changeType,
+            'Effective Date': history.effectiveDate, ...updates,
+            'Approved By': history.approvedBy, 'Reason': history.reason, 'Created At': SEED_DATE,
+          });
+          render();
+          showToast('Applied in Preview Mode', 'success');
+        }
+        closeModal('promoteModal');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Apply & Log History';
+      }
+    });
+
+    async function deleteRecord(view, id) {
+      if (!confirm(`Delete ${id} from ${TABLES[view].sheet}?`)) return;
+      try {
+        if (state.isLive) {
+          await apiPost({ action: 'delete', table: view, id });
+          await syncAllData(true);
+          showToast('Deleted from Google Sheet', 'success');
+        } else {
+          const pk = TABLES[view].pk;
+          state.data[view] = state.data[view].filter((r) => String(r[pk]) !== String(id));
+          render();
+          showToast('Deleted in Preview Mode', 'success');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openProfile(empId) {
+      const emp = (state.data.employees || []).find((e) => String(e['Employee ID']) === String(empId));
+      if (!emp) return;
+      const hist = (state.data.history || []).filter((h) => String(h['Employee ID']) === String(empId)).reverse();
+
+      const kv = [
+        ['Employee ID', emp['Employee ID']], ['SAP ID', emp['SAP ID']],
+        ['Full Name', emp['Full Name']], ['Gender', emp['Gender']],
+        ['Phone', emp['Phone Number']], ['Email', emp['Email Address']],
+        ['National ID', emp['National ID']], ['Pension Number', emp['Pension Number']],
+        ['Salary', emp['Salary']], ['Locker Number', emp['Locker Number']],
+        ['Department', refLabel('departments', emp['Department ID'])],
+        ['Group', refLabel('groups', emp['Group ID'])],
+        ['Team', refLabel('teams', emp['Team ID'])],
+        ['Role', refLabel('roles', emp['Role ID'])],
+        ['Grade', refLabel('grades', emp['Grade ID'])],
+        ['Supervisor', refLabel('employees', emp['Supervisor ID'])],
+        ['Hired Date', emp['Hired Date']], ['Status', emp['Employment Status']],
+        ['Termination Date', emp['Termination Date']],
+      ].map(([k, v]) => `<div class="kv-item"><span>${esc(k)}</span><strong>${esc(v || '—')}</strong></div>`).join('');
+
+      const histHtml = hist.length ? hist.map((h) => `
+        <div class="timeline-item">
+          <div class="timeline-head"><span>${esc(h['Change Type'])}</span><span>${esc(h['Effective Date'])}</span></div>
+          <div class="timeline-meta">
+            Dept: ${esc(refLabel('departments', h['Department ID']))} | Group: ${esc(refLabel('groups', h['Group ID']))} | Team: ${esc(refLabel('teams', h['Team ID']))} | Role: ${esc(refLabel('roles', h['Role ID']))} | Grade: ${esc(refLabel('grades', h['Grade ID']))} | Salary: ${esc(h['Salary'] || '—')}
+          </div>
+          ${h['Reason'] ? `<div style="font-size:12px;margin-top:4px;">${esc(h['Reason'])}</div>` : ''}
+        </div>`).join('') : '<div style="font-size:12.5px;color:var(--muted);">No history entries yet.</div>';
+
+      $('profileTitle').textContent = `${emp['Full Name'] || empId} (${empId})`;
+      $('profileBody').innerHTML = `
+        <div class="profile-section"><h4>Employee Details</h4><div class="kv-grid">${kv}</div></div>
+        <div class="profile-section"><h4>Employment History Timeline</h4>${histHtml}</div>
+      `;
+      openModal('profileModal');
+    }
+
+    function exportCsv() {
+      const view = state.view === 'dashboard' ? 'employees' : state.view;
+      const t = TABLES[view];
+      const rows = state.view === 'dashboard' ? (state.data.employees || []) : getFilteredRows(view);
+      const headers = t.fields.filter((f) => f.key).map((f) => f.key);
+      const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.map(q).join(','), ...rows.map((r) => headers.map((h) => q(r[h])).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `${t.sheet}.csv`;
+      a.click();
+    }
+
+    // Listeners
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+    $('menuToggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+    $('addRecordBtn').addEventListener('click', openAddModal);
+    $('refreshBtn').addEventListener('click', () => syncAllData(false));
+    $('exportBtn').addEventListener('click', exportCsv);
+    $('searchInput').addEventListener('input', () => renderTable(state.view));
+    $('filter1').addEventListener('change', () => renderTable(state.view));
+    $('filter2').addEventListener('change', () => renderTable(state.view));
+
+    const openSettings = () => {
+      $('settingUrl').value = state.apiUrl;
+      $('settingKey').value = state.apiKey;
+      $('settingActor').value = state.actor;
+      openModal('settingsModal');
+    };
+    $('openSettingsBtn').addEventListener('click', openSettings);
+    $('bannerSettingsBtn').addEventListener('click', openSettings);
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      state.apiUrl = $('settingUrl').value.trim();
+      state.apiKey = $('settingKey').value.trim();
+      state.actor = $('settingActor').value.trim() || 'HR Admin';
+      localStorage.setItem('dep_api_url', state.apiUrl);
+      localStorage.setItem('dep_api_key', state.apiKey);
+      localStorage.setItem('dep_actor', state.actor);
+      closeModal('settingsModal');
+      await syncAllData(false);
+    });
+    $('clearSettingsBtn').addEventListener('click', () => {
+      state.apiUrl = ''; state.apiKey = '';
+      localStorage.removeItem('dep_api_url'); localStorage.removeItem('dep_api_key');
+      state.data = structuredClone(PREVIEW_DATA);
+      updateConnUI('demo'); closeModal('settingsModal'); render();
+    });
+
+    if (state.apiUrl) syncAllData(true);
+    else { updateConnUI('demo'); render(); }
+  </script>
+</body>
+</html>
