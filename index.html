@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="Light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Employee Portal v2.0</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Auth Gate (Login) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">EP</div>
+        <div>
+          <h1>Digital Employee Portal</h1>
+          <p>Department HR &amp; Operations Hub</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="stack">
+        <div class="field">
+          <label for="loginUsername">Username (Employee ID)</label>
+          <input id="loginUsername" type="text" placeholder="e.g., EMP-0001" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="inline-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign In</button>
+      </form>
+
+      <div class="auth-divider"><span>or explore locally</span></div>
+      <button type="button" class="btn btn-outline btn-block" id="enterPreviewBtn">Enter Preview Mode (Admin)</button>
+      <p class="auth-hint">Default password policy: <strong>8+ chars</strong>, Capital, Small &amp; Special character. Locks after <strong>5</strong> failed trials; expires after <strong>30 days</strong> inactivity.</p>
+    </div>
+  </div>
+
+  <!-- Forced First-Login Password Change -->
+  <div id="forcePwdScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge warning">!</div>
+        <div>
+          <h1>Set New Password</h1>
+          <p>Password change is required before entering the portal.</p>
+        </div>
+      </div>
+      <form id="forcePwdForm" class="stack">
+        <div class="field">
+          <label for="newPwd">New Password</label>
+          <input id="newPwd" type="password" required />
+        </div>
+        <div class="field">
+          <label for="confirmPwd">Confirm Password</label>
+          <input id="confirmPwd" type="password" required />
+        </div>
+        <ul class="policy-list" id="policyChecklist">
+          <li data-rule="len">At least <span id="polMinLen">8</span> characters</li>
+          <li data-rule="upper">Contains uppercase letter (A–Z)</li>
+          <li data-rule="lower">Contains lowercase letter (a–z)</li>
+          <li data-rule="special">Contains special character (!@#$...)</li>
+        </ul>
+        <div id="forcePwdError" class="inline-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Update Password &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">EP</div>
+        <div>
+          <div class="brand-title">Employee Portal</div>
+          <div class="brand-sub" id="sidebarModeLabel">Preview Mode</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-label">Workspace</div>
+        <button class="nav-btn active" data-view="home">Home &amp; Dashboard</button>
+        <button class="nav-btn" data-view="employees">Employee List <span class="count" id="count-employees">0</span></button>
+        <button class="nav-btn" data-view="profile">My Profile</button>
+        <button class="nav-btn" data-view="requests">Requests <span class="count" id="count-requests">0</span></button>
+        <button class="nav-btn" data-view="reports">Custom Reports</button>
+
+        <div class="nav-label">Operations Priority</div>
+        <button class="nav-btn" data-view="overtime">1. Overtime <span class="count" id="count-overtime">0</span></button>
+        <button class="nav-btn" data-view="shift">1. Shift &amp; Cafe <span class="count" id="count-shift">0</span></button>
+        <button class="nav-btn" data-view="attendance">2. Attendance <span class="count" id="count-attendance">0</span></button>
+        <button class="nav-btn" data-view="performance">3. Performance <span class="count" id="count-performance">0</span></button>
+        <button class="nav-btn" data-view="transport">4. Transport <span class="count" id="count-transport">0</span></button>
+        <button class="nav-btn" data-view="disciplinary">Disciplinary <span class="count" id="count-disciplinary">0</span></button>
+
+        <div class="nav-label">System Configuration</div>
+        <button class="nav-btn" data-view="org">Organization Details</button>
+        <button class="nav-btn" data-view="rbac">Role Rights Matrix</button>
+        <button class="nav-btn" data-view="settings">Platform Settings</button>
+        <button class="nav-btn" data-view="audits">Login Audits</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-block btn-sm" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h2 id="pageTitle">Home &amp; Dashboard</h2>
+            <div class="page-sub" id="pageSub">Infographic workforce overview</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-sm" id="themeToggleBtn" title="Toggle Light/Dark">Theme: Light</button>
+          <button class="btn btn-sm" id="syncBtn">Sync Sheet</button>
+          <button class="icon-btn notif-btn" id="notifBellBtn" title="Notifications">
+            &#128276;<span class="notif-badge hidden" id="notifBadge">0</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="globalConnectBtn">Sheet URL</button>
+        </div>
+      </header>
+
+      <main class="content" id="viewContainer"></main>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer -->
+  <div class="backdrop" id="notifDrawer">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3>Notifications Center</h3>
+        <button class="btn btn-sm" onclick="App.closeModal('notifDrawer')">Close</button>
+      </div>
+      <div class="modal-body" id="notifBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" id="markAllReadBtn">Mark All Read</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Record Modal -->
+  <div class="backdrop" id="recordModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="recordModalTitle">Record</h3>
+        <button class="btn btn-sm" onclick="App.closeModal('recordModal')">Close</button>
+      </div>
+      <form id="recordForm">
+        <div class="modal-body" id="recordFormBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="App.closeModal('recordModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Column Chooser Modal -->
+  <div class="backdrop" id="columnModal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3>Choose Visible Columns</h3>
+        <button class="btn btn-sm" onclick="App.closeModal('columnModal')">Close</button>
+      </div>
+      <div class="modal-body" id="columnChooserBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="applyColumnsBtn">Apply Columns</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Status Modal (Mandatory Remark) -->
+  <div class="backdrop" id="reqStatusModal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3>Update Request Status</h3>
+        <button class="btn btn-sm" onclick="App.closeModal('reqStatusModal')">Close</button>
+      </div>
+      <form id="reqStatusForm">
+        <div class="modal-body stack">
+          <input type="hidden" id="reqStatusId" />
+          <div class="field">
+            <label>New Status *</label>
+            <select id="reqNewStatus" required>
+              <option>New</option>
+              <option>In Progress</option>
+              <option>Escalated</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Escalated To (Employee ID, optional)</label>
+            <input id="reqEscalatedTo" type="text" placeholder="e.g., EMP-0001" />
+          </div>
+          <div class="field">
+            <label>Mandatory Remark *</label>
+            <textarea id="reqMandatoryRemark" rows="3" placeholder="Explain the decision or progress update..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="App.closeModal('reqStatusModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Connection Modal -->
+  <div class="backdrop" id="connectModal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <h3>Apps Script Backend Connection</h3>
+        <button class="btn btn-sm" onclick="App.closeModal('connectModal')">Close</button>
+      </div>
+      <div class="modal-body stack">
+        <div class="field">
+          <label>Apps Script Web App URL</label>
+          <input type="url" id="connUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <p class="muted-note">Leave empty to continue in local Preview Mode with your preloaded org structure (`DPT-001`, `DPT-002`, `GP001–GP008`, `TM-001–TM-004`).</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="disconnectBtn">Use Preview Mode</button>
+        <button class="btn btn-primary" id="saveConnBtn">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Separated JS Architecture -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
