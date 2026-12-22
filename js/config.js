@@ -2,7 +2,7 @@
 
 window.PORTAL_CONFIG = {
   // Paste your deployed Apps Script Web App URL here to auto-connect for all users:
-  DEFAULT_APPS_SCRIPT_URL: '',
+  DEFAULT_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzIkmKyq2cRXxjicvqSB4AOjj-TKBmnF2BuZa06xXINXysIV21TI1WzS_VqTx9U3u2UyQ/exec',
   TODAY: '2026-12-22',
 
   DEFAULT_SETTINGS: {
