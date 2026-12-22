@@ -2,7 +2,7 @@
 
 window.PORTAL_CONFIG = {
   // Paste your deployed Apps Script Web App URL here:
-  DEFAULT_APPS_SCRIPT_URL: '',
+  DEFAULT_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzIkmKyq2cRXxjicvqSB4AOjj-TKBmnF2BuZa06xXINXysIV21TI1WzS_VqTx9U3u2UyQ/exec',
   TODAY: new Date().toISOString().slice(0, 10),
 
   COMMON_FONTS: [
