@@ -1,0 +1,163 @@
+/* DIGITAL EMPLOYEE PORTAL v3.0 — Config, Schemas & Common Fonts */
+
+window.PORTAL_CONFIG = {
+  // Paste your deployed Apps Script Web App URL here:
+  DEFAULT_APPS_SCRIPT_URL: '',
+  TODAY: new Date().toISOString().slice(0, 10),
+
+  COMMON_FONTS: [
+    'Segoe UI',
+    'Inter',
+    'Roboto',
+    'Arial',
+    'Calibri',
+    'Tahoma',
+    'Verdana',
+    'Times New Roman',
+    'Georgia',
+  ],
+
+  DEFAULT_SETTINGS: {
+    default_password: 'Eeu@12345',
+    password_min_length: '8',
+    password_require_upper: 'TRUE',
+    password_require_lower: 'TRUE',
+    password_require_special: 'TRUE',
+    max_failed_attempts: '5',
+    inactive_expiry_days: '30',
+    brand_primary_color: '#68BF70',
+    brand_secondary_color: '#FAA24B',
+    brand_tertiary_color: '#FFFFFF',
+    default_theme: 'Light',
+    font_family: 'Segoe UI',
+    export_font_family: 'Times New Roman',
+  },
+
+  EMPLOYEE_COLUMNS: [
+    'Employee ID', 'SAP ID', 'Full Name', 'First Name', 'Father Name',
+    'Grandfather Name', 'Mother Name', 'Gender', 'Phone Number', 'Email Address',
+    'Department ID', 'Group ID', 'Team ID', 'Role ID', 'Grade ID',
+    'Supervisor ID', 'Hired Date', 'Employment Status', 'Termination Date',
+    'Locker Number', 'National ID', 'Pension Number', 'Salary',
+  ],
+
+  DEFAULT_VISIBLE_EMP_COLS: [
+    'Employee ID', 'SAP ID', 'Full Name', 'Gender', 'Department ID',
+    'Group ID', 'Team ID', 'Role ID', 'Grade ID', 'Employment Status', 'Phone Number',
+  ],
+
+  TABLES: {
+    employees: {
+      title: 'Employees', pk: 'Employee ID',
+      fields: [
+        { key: 'Employee ID', label: 'Employee ID (blank=auto)' },
+        { key: 'SAP ID', label: 'SAP ID' },
+        { key: 'First Name', label: 'First Name', required: true },
+        { key: 'Father Name', label: 'Father Name', required: true },
+        { key: 'Grandfather Name', label: 'Grandfather Name' },
+        { key: 'Mother Name', label: 'Mother Name' },
+        { key: 'Gender', label: 'Gender', type: 'select', options: ['Male', 'Female'] },
+        { key: 'Phone Number', label: 'Phone Number', type: 'tel' },
+        { key: 'Email Address', label: 'Email Address', type: 'email' },
+        { key: 'National ID', label: 'National ID' },
+        { key: 'Pension Number', label: 'Pension Number' },
+        { key: 'Salary', label: 'Salary', type: 'number' },
+        { key: 'Department ID', label: 'Department', ref: 'departments' },
+        { key: 'Group ID', label: 'Group', ref: 'groups' },
+        { key: 'Team ID', label: 'Team', ref: 'teams' },
+        { key: 'Role ID', label: 'Role', ref: 'roles' },
+        { key: 'Grade ID', label: 'Grade', ref: 'grades' },
+        { key: 'Supervisor ID', label: 'Supervisor', ref: 'employees' },
+        { key: 'Hired Date', label: 'Hired Date', type: 'date' },
+        { key: 'Employment Status', label: 'Employment Status', type: 'select', options: ['Active', 'Probation', 'On Leave', 'Suspended', 'Resigned', 'Terminated'] },
+        { key: 'Termination Date', label: 'Termination Date', type: 'date' },
+        { key: 'Locker Number', label: 'Locker Number' },
+        { key: 'Photo URL', label: 'Photo URL', type: 'url', full: true },
+      ],
+    },
+    departments: {
+      title: 'Departments', pk: 'Department ID',
+      fields: [
+        { key: 'Department ID', label: 'Department ID' },
+        { key: 'Department Name', label: 'Department Name', required: true },
+        { key: 'Head Employee ID', label: 'Head Employee', ref: 'employees' },
+        { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+        { key: 'Description', label: 'Description', type: 'textarea', full: true },
+      ],
+    },
+    groups: {
+      title: 'Groups', pk: 'Group ID',
+      fields: [
+        { key: 'Group ID', label: 'Group ID' },
+        { key: 'Group Name', label: 'Group Name', required: true },
+        { key: 'Department ID', label: 'Department', ref: 'departments', required: true },
+        { key: 'Lead Employee ID', label: 'Lead Employee', ref: 'employees' },
+        { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+        { key: 'Description', label: 'Description', type: 'textarea', full: true },
+      ],
+    },
+    teams: {
+      title: 'Teams', pk: 'Team ID',
+      fields: [
+        { key: 'Team ID', label: 'Team ID' },
+        { key: 'Team Name', label: 'Team Name', required: true },
+        { key: 'Department ID', label: 'Department', ref: 'departments' },
+        { key: 'Group ID', label: 'Group', ref: 'groups' },
+        { key: 'Supervisor ID', label: 'Supervisor', ref: 'employees' },
+        { key: 'Shift Pattern', label: 'Shift Pattern', type: 'select', options: ['Day Shift', 'Morning / Afternoon', '24/7 Rotating', 'Night Shift', 'Flexible'] },
+        { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+      ],
+    },
+    roles: {
+      title: 'Roles', pk: 'Role ID',
+      fields: [
+        { key: 'Role ID', label: 'Role ID' },
+        { key: 'Role Name', label: 'Role Name', required: true },
+        { key: 'Department ID', label: 'Department', ref: 'departments' },
+        { key: 'Category', label: 'Category', type: 'select', options: ['Admin', 'HR', 'Manager', 'Manager / Head', 'Supervisor', 'Agent / Officer', 'Specialist', 'Support'] },
+        { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+        { key: 'Description', label: 'Description', type: 'textarea', full: true },
+      ],
+    },
+    grades: {
+      title: 'Grades', pk: 'Grade ID',
+      fields: [
+        { key: 'Grade ID', label: 'Grade ID' },
+        { key: 'Grade Name', label: 'Grade Name', required: true },
+        { key: 'Level Order', label: 'Level Order', type: 'number' },
+        { key: 'Min Salary', label: 'Min Salary', type: 'number' },
+        { key: 'Max Salary', label: 'Max Salary', type: 'number' },
+        { key: 'Currency', label: 'Currency', type: 'select', options: ['ETB', 'USD'] },
+        { key: 'Status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+        { key: 'Description', label: 'Description', type: 'textarea', full: true },
+      ],
+    },
+    permissions: {
+      title: 'Role Permissions', pk: 'Permission ID',
+      fields: [
+        { key: 'Role ID', label: 'Role', ref: 'roles', required: true },
+        { key: 'Module', label: 'Module', type: 'select', required: true, options: ['home', 'employees', 'profile', 'requests', 'reports', 'org', 'rbac', 'settings', 'audits'] },
+        { key: 'Can View', label: 'Can View', type: 'select', options: ['TRUE', 'FALSE'] },
+        { key: 'Can Create', label: 'Can Create', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Can Update', label: 'Can Update', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Can Delete', label: 'Can Delete', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Can Approve', label: 'Can Approve', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Can Export', label: 'Can Export', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Can Reset Password', label: 'Can Reset Password', type: 'select', options: ['FALSE', 'TRUE'] },
+        { key: 'Data Scope', label: 'Data Scope', type: 'select', options: ['Own', 'Team', 'Group', 'Department', 'All'] },
+      ],
+    },
+    requests: {
+      title: 'Requests', pk: 'Request ID',
+      fields: [
+        { key: 'Employee ID', label: 'Employee', ref: 'employees', required: true },
+        { key: 'Request Category', label: 'Category', type: 'select', options: ['Profile Update', 'Data Correction', 'Overtime', 'Transport', 'General'] },
+        { key: 'Field Name', label: 'Field Name (if update)' },
+        { key: 'Old Value', label: 'Old Value' },
+        { key: 'New Value', label: 'New Value' },
+        { key: 'Document URL', label: 'Document URL (optional)', type: 'url', full: true },
+        { key: 'Description / Reason', label: 'Description / Reason', type: 'textarea', full: true, required: true },
+      ],
+    },
+  },
+};
